@@ -150,6 +150,11 @@ ul.rules b{color:var(--gold)}
 <button id="mute" onclick="toggleMute()">🔊</button>
 <canvas id="fx"></canvas>
 <div id="app"></div>
+<script src="content.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="online.js"></script>
 <script>
 const MAXW = 10;
 const COLORS = ['#ffc23d','#4fd1ff','#ff7ad9','#7dff8a'];
@@ -660,14 +665,17 @@ TOM HANKS|ممثل~Actor|أمريكا~USA|فورست جامب~Forrest Gump|2
 OPRAH WINFREY|مذيعة~TV host|أمريكا~USA|برنامج أوبرا~The Oprah Winfrey Show|2
 NIKOLA TESLA|مخترع~Inventor|صربيا وأمريكا~Serbia & USA|التيار المتردد~Alternating current|3`}
 };
+// محتوى إضافي من Wikidata (ملف content.js). الأسماء المكتوبة بإيدنا فوق ليها الأولوية.
+const EXTRA = window.RISKA_EXTRA || {};
 const CATS = {}, HINTS = {};
 for (const k in RAW) {
-  const c = RAW[k], items = [];
-  c.items.split('\n').forEach(line => {
+  const c = RAW[k], items = [], seenK = new Set();
+  (c.items + (EXTRA[k] ? '\n' + EXTRA[k] : '')).split('\n').forEach(line => {
     const f = line.split('|').map(x => x.trim()); if (!f[0]) return;
     const lv = /^[123]$/.test(f[f.length - 1]) ? +f.pop() : 2;
     const [title, ...h] = f;
-    items.push({t: title, lv}); HINTS[flatKey(title)] = {h, labels: c.labels};
+    const fk = flatKey(title); if (seenK.has(fk) || HINTS[fk] || h.length < 3) return; seenK.add(fk);
+    items.push({t: title, lv}); HINTS[fk] = {h, labels: c.labels};
   });
   CATS[k] = {name: c.name, items};
 }
@@ -874,6 +882,7 @@ function stopTimer(){ clearInterval(S.tmr); S.tmr = null; }
 // ---------- home ----------
 function home(){
   stopTimer(); closeModal(); clearNT(); clearInterval(S.bt);
+  if (typeof ON !== 'undefined' && ON.code) onLeave();
   S = {};
   const best = getBest();
   app.innerHTML = `
@@ -882,7 +891,8 @@ function home(){
     <h1>${t('title')}</h1>
     <p class="brandsub">${t('subtitle')}</p>
     <p class="sub">${t('tagline')}</p>
-    <button class="btn pri" onclick="sfx('tap');multiSetup()">${t('multi')}</button>
+    <button class="btn pri" onclick="sfx('tap');onlineHome()">${ot('btn')}</button>
+    <button class="btn" onclick="sfx('tap');multiSetup()">${t('multi')}</button>
     <button class="btn" onclick="sfx('tap');soloSetup()">${t('solo')}</button>
     <button class="btn" onclick="sfx('tap');profilesScreen()">${t('profilesBtn')}</button>
     <button class="btn" onclick="sfx('tap');shopScreen()">${t('shopBtn')}</button>
