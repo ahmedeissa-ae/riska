@@ -235,6 +235,7 @@ const T = {
     ranks: {new: '🆕 جديد', 1: '🥉 مبتدئ', 2: '🥈 هاوي', 3: '🥇 محترف', 4: '👑 أسطورة'},
     stGames: 'جيمات', stWins: 'فوز', stTitles: 'أسماء', stAvg: 'متوسط السكور', stPerfect: 'من غير غلطة 👑', stRisk: 'ريسك صح',
     del: 'مسح', delQ: n => `تمسح ${n} وكل إحصائياته؟`,
+    privacy: 'الخصوصية والشروط', privacyText: 'ريسكا مش بتطلب منك إيميل ولا رقم ولا أي بيانات شخصية.<br><br>• اسمك في اللعبة والكوينز والإحصائيات بيتحفظوا على جهازك بس.<br>• في اللعب الأونلاين بنستخدم Google Firebase برقم مجهول (من غير حساب) واسمك في اللعبة، عشان الغرف تشتغل. الغرف بيانات مؤقتة.<br>• المنصة اللي بتلعب عليها (زي CrazyGames) ممكن تعرض إعلانات وتجمع إحصائيات حسب سياستها هي.<br>• متكتبش بيانات شخصية في اسمك في اللعبة.<br><br>باللعب إنت موافق على الاستخدام ده. للتواصل: riskagame.official@gmail.com',
     hintChoose: 'تاخد التلميح إزاي؟', hintCoins: n => `💰 ادفع ${n} كوينز`, hintAdFree: '📺 اتفرج على إعلان (ببلاش)', noCoins: 'الكوينز مش كفاية',
     dailyGift: 'هدية النهارده 🎁', winCoins: 'حليت الاسم', perfectCoins: 'من غير ولا غلطة 👑',
     shopBtn: '💰 الكوينز والمتجر', shopTitle: '💰 الكوينز', shopNote: n => `كل تلميح بـ ${n} كوينز. بتكسب كوينز كل يوم، ولما تحل الأسماء في الفردي، ومن الإعلانات.`,
@@ -306,6 +307,7 @@ const T = {
     ranks: {new: '🆕 New', 1: '🥉 Beginner', 2: '🥈 Amateur', 3: '🥇 Pro', 4: '👑 Legend'},
     stGames: 'Games', stWins: 'Wins', stTitles: 'Titles', stAvg: 'Avg score', stPerfect: 'Flawless 👑', stRisk: 'Risks won',
     del: 'Delete', delQ: n => `Delete ${n} and all their stats?`,
+    privacy: 'Privacy & terms', privacyText: 'Riska never asks for your email, phone or any personal data.<br><br>• Your in-game name, coins and stats are stored only on your device.<br>• For online play we use Google Firebase with an anonymous ID and your in-game name so rooms work. Room data is temporary.<br>• The platform you play on (e.g. CrazyGames) may show ads and collect analytics under its own policy.<br>• Do not put personal information in your in-game name.<br><br>By playing you agree to this use. Contact: riskagame.official@gmail.com',
     hintChoose: 'How do you want your hint?', hintCoins: n => `💰 Pay ${n} coins`, hintAdFree: '📺 Watch an ad (free)', noCoins: 'Not enough coins',
     dailyGift: 'daily gift 🎁', winCoins: 'title solved', perfectCoins: 'flawless 👑',
     shopBtn: '💰 Coins & shop', shopTitle: '💰 Coins', shopNote: n => `Each hint costs ${n} coins. Earn coins every day, by solving titles in solo, and from ads.`,
@@ -901,8 +903,10 @@ function home(){
     <button class="btn" onclick="sfx('tap');shopScreen()">${t('shopBtn')}</button>
     <button class="btn ghost" onclick="sfx('tap');rules()">${t('how')}</button>
     ${best !== null ? `<p class="mut center">${t('best')} <b class="score">${best}</b></p>` : ''}
-    <p class="mut center" style="margin-top:22px">${t('beta')}</p>`;
+    <p class="mut center" style="margin-top:22px">${t('beta')}</p>
+    <p class="center"><button class="link" style="font-size:12px" onclick="showPrivacy()">${t('privacy')}</button></p>`;
 }
+function showPrivacy(){ modal(`<h2>${t('privacy')}</h2><p class="mut">${t('privacyText')}</p><button class="btn pri" onclick="closeModal()">OK</button>`); }
 function rules(){
   app.innerHTML = `
     <button class="link" onclick="home()">${t('back')}</button>
