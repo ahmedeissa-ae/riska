@@ -158,13 +158,15 @@ ul.rules b{color:var(--gold)}
 <script>
 const MAXW = 10;
 const COLORS = ['#ffc23d','#4fd1ff','#ff7ad9','#7dff8a'];
-const AR_KEYS = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ء'.split(' ');
+const AR_KEYS = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة'.split(' '); // الهمزة جوه الألف
 const EN_KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 // ================= اللغة (عربي / English) =================
 // كل نصوص الواجهة هنا. عشان نضيف لغة جديدة: نضيف قاموس جديد بنفس المفاتيح.
 let LANG = 'ar';
-try { LANG = localStorage.getItem('gtn_lang') || 'ar'; } catch(e){}
+// اللغة الافتراضية = لغة جهاز اللاعب (عربي للعرب، إنجليزي لأي حد تاني). اللاعب يقدر يغيّرها من الزرار.
+LANG = /^ar/i.test(navigator.language || '') ? 'ar' : 'en';
+try { LANG = localStorage.getItem('gtn_lang') || LANG; } catch(e){}
 const B = c => `<b style="color:var(--bad)">${c}</b>`;
 const T = {
   ar: {
@@ -681,7 +683,7 @@ for (const k in RAW) {
 }
 const catName = k => CATS[k].name[LANG] || CATS[k].name.ar;
 const defaultCat = () => LANG === 'en' ? 'en' : 'ar';
-function flatKey(s){ return [...String(s).replace(/[ً-ْـٰ]/g, '')].filter(c => /[ء-ي]/.test(c) || /[A-Za-z]/.test(c)).map(c => 'أإآٱ'.includes(c) ? 'ا' : c === 'ى' || c === 'ئ' ? 'ي' : c === 'ؤ' ? 'و' : c === 'ة' ? 'ه' : c.toUpperCase()).join(''); }
+function flatKey(s){ return [...String(s).replace(/[ً-ْـٰ]/g, '')].filter(c => /[ء-ي]/.test(c) || /[A-Za-z]/.test(c)).map(c => 'أإآٱءئؤ'.includes(c) ? 'ا' : c === 'ى' ? 'ي' : c === 'ة' ? 'ه' : c.toUpperCase()).join(''); }
 
 // اختيار اسم عشوائي من مستوى معيّن. لو المستوى خلص بياخد من أقرب مستوى ليه.
 function pickTitle(cat, lv, used){
@@ -748,9 +750,9 @@ const strip = s => String(s).replace(/[ً-ْـٰ]/g, '').replace(/\s+/g, ' ').tr
 const isLetter = c => /[ء-ي]/.test(c) || /[A-Za-z]/.test(c);
 const isAr = s => /[؀-ۿ]/.test(s);
 function norm(c){
-  if ('أإآٱ'.includes(c)) return 'ا';
-  if (c === 'ى' || c === 'ئ') return 'ي';
-  if (c === 'ؤ') return 'و';
+  // كل أشكال الهمزة = حرف الألف (طلب المالك): أ إ آ ٱ ء ئ ؤ
+  if ('أإآٱءئؤ'.includes(c)) return 'ا';
+  if (c === 'ى') return 'ي';
   return c.toUpperCase();
 }
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -832,7 +834,8 @@ function guess(b, k){
   if (b.wrong.length >= MAXW) b.status = 'lost';
   return false;
 }
-const flat = s => [...strip(s)].filter(isLetter).map(norm).map(c => c === 'ة' ? 'ه' : c).join('');
+// مقارنة الاسم الكامل: متسامحة في الهمزات وحروف المد (أ/ا/ء/ئ/ؤ/و/ي) عشان الكتابة على الموبايل
+const flat = s => [...strip(s)].filter(isLetter).map(norm).map(c => c === 'ة' ? 'ه' : c).filter(c => c !== 'ا' && c !== 'و' && c !== 'ي').join('') || [...strip(s)].filter(isLetter).join('');
 function trySolve(b, txt){
   b.fresh = null;
   if (flat(txt).length && flat(txt) === flat(b.title)) { b.status = 'won'; b.keys.forEach(k => b.used.add(k)); return true; }
