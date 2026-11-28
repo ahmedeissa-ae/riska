@@ -884,7 +884,7 @@ function stopTimer(){ clearInterval(S.tmr); S.tmr = null; }
 
 // ---------- home ----------
 function home(){
-  stopTimer(); closeModal(); clearNT(); clearInterval(S.bt);
+  stopTimer(); closeModal(); clearNT(); clearInterval(S.bt); if (typeof PF !== 'undefined') PF.gameplay(false);
   if (typeof ON !== 'undefined' && ON.code) onLeave();
   S = {};
   const best = getBest();
@@ -939,7 +939,7 @@ function soloSetup(){
 }
 function soloCat(k){ sfx('tap'); S.cat = k; soloSetup(); }
 function soloStart(){
-  sfx('turn');
+  sfx('turn'); PF.gameplay(true);
   const used = new Set(); S.films = SOLO_LEVELS.map(lv => { const x = pickTitle(S.cat, lv, used); used.add(x); return x; });
   S.i = 0; S.total = 0;
   S.b = newBoard(S.films[0], 0); renderSolo();
@@ -1051,7 +1051,7 @@ function useProfile(i){
 }
 function saveNames(){ for (let i = 0; i < S.n; i++) { const el = document.getElementById('n' + i); if (el) S.names[i] = el.value.trim(); } }
 function multiStart(){
-  saveNames(); sfx('turn');
+  saveNames(); sfx('turn'); PF.gameplay(true);
   S.players = []; for (let i = 0; i < S.n; i++) { const nm = S.names[i]; if (nm) ensureProfile(nm); S.players.push({name: nm || t('defName', i + 1), prof: nm || null, score: 0, color: pColor(i)}); }
   S.rounds = S.auto ? S.matches : S.n * S.matches; S.round = 0; S.usedTitles = new Set(); S.tb = false; S.acceptTie = false; S.rlv = null; S.statsDone = false;
   roundSetup();
@@ -1176,7 +1176,26 @@ const AD_SECONDS = 5;
 const AD_PLACEMENT_ID = ''; // ← رقم مكان الإعلان (Rewarded Video) من Monetization Manager
 const PF = {
   fb: false, preloaded: null,
+  cg: false,
   async init(){
+    // CrazyGames: الـ SDK بتاعهم بيشتغل بس على موقعهم (وعلى localhost للتجربة)
+    if (window.CrazyGames && window.CrazyGames.SDK) {
+      try {
+        await window.CrazyGames.SDK.init();
+        if (window.CrazyGames.SDK.environment !== 'disabled') {
+          this.cg = true;
+          // اسم اللاعب من CrazyGames (من غير ما نستنى أكتر من ثانيتين، عشان اللعب الفوري ما يتعطلش)
+          try {
+            const u = await Promise.race([window.CrazyGames.SDK.user.getUser(), new Promise(r => setTimeout(() => r(null), 2000))]);
+            if (u && u.username && typeof setNick === 'function') setNick(u.username.slice(0, 16));
+          } catch(e){}
+          // ضيف من غير حساب: نديله اسم تلقائي عشان يدخل الغرفة على طول (يقدر يغيّره بعدين)
+          if (typeof nick === 'function' && !nick()) setNick('Player' + Math.floor(100 + Math.random() * 900));
+          if (typeof onCrazyReady === 'function') onCrazyReady();
+        }
+      } catch(e){ console.warn('CrazyGames SDK init failed', e); }
+      return;
+    }
     if (!window.FBInstant) return;
     try {
       await FBInstant.initializeAsync(); this.fb = true;
@@ -1194,7 +1213,19 @@ const PF = {
     this.preloaded = FBInstant.getRewardedVideoAsync(AD_PLACEMENT_ID).then(ad => ad.loadAsync().then(() => ad)).catch(() => null);
   },
   // إعلان بمكافأة: done(true) بس لو الإعلان اتفرج عليه للآخر
+  gameplay(on){ try { if (this.cg) window.CrazyGames.SDK.game[on ? 'gameplayStart' : 'gameplayStop'](); } catch(e){} },
   rewardedAd(done){
+    if (this.cg) {
+      let wasMuted = MUTED; MUTED = true;
+      const end = ok => { MUTED = wasMuted; done(ok); };
+      window.CrazyGames.SDK.ad.requestAd('rewarded', {
+        adStarted: () => {},
+        adFinished: () => end(true),
+        // لو الإعلانات مقفولة على الموقع (زي أول نشر): التلميح يتدّي ببلاش. لو مفيش إعلان متاح دلوقتي: نقول للاعب
+        adError: err => end(!!(err && err.code === 'adsDisabled'))
+      });
+      return;
+    }
     if (this.fb && AD_PLACEMENT_ID) {
       const p = this.preloaded || Promise.resolve(null); this.preloaded = null;
       p.then(ad => ad ? ad.showAsync().then(() => done(true)) : done(false)).catch(() => done(false)).finally(() => this.preload());

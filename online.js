@@ -163,10 +163,10 @@ function onLeave(silent){
   ON.code = ON.room = ON.meta = ON.G = null; ON.players = {}; ON.me = -1; ON.isHost = false; ON.lastMsg = null; ON.prevBoards = null;
   if (!silent) { try { history.replaceState(null, '', location.pathname); } catch(e){} }
 }
-function leaveRoom(){ onLeave(); home(); }
+function leaveRoom(){ cgLeft(); onLeave(); home(); }
 
 function onMetaChange(){
-  const m = ON.meta; if (!m) return;
+  const m = ON.meta; if (!m) return; cgRoomUpdate();
   ON.me = (m.seats || []).indexOf(ON.uid);
   const wasHost = ON.isHost; ON.isHost = m.host === ON.uid;
   if (ON.isHost && !ON.hostLoop) ON.hostLoop = setInterval(hostTick, 300);
@@ -375,7 +375,8 @@ function renderLobby(){
 }
 function setRoom(k, v){ if (ON.isHost) { sfx('tap'); ON.room.child('meta/' + k).set(v); } }
 async function shareRoom(){
-  const link = location.origin + location.pathname + '?room=' + ON.code, text = ot('shareText', ON.code);
+  let link = location.origin + location.pathname + '?room=' + ON.code; const text = ot('shareText', ON.code);
+  if (CG()) { try { link = CG().game.inviteLink({ roomId: ON.code }); } catch(e){} }
   try { if (navigator.share) { await navigator.share({ title: 'Riska', text, url: link }); return; } } catch(e){ return; }
   try { await navigator.clipboard.writeText(text + '\n' + link); toast(ot('copied')); } catch(e){ prompt('', link); }
 }
@@ -514,3 +515,22 @@ function oBuzzGo(){ const v = (document.getElementById('omi') || {}).value || ''
   const m = location.search.match(/[?&]room=([A-Za-z0-9]{4,8})/);
   if (m) setTimeout(() => withNick(() => joinRoom(m[1].toUpperCase())), 400);
 })();
+
+// ================= CrazyGames: دعوة الأصحاب واللعب الفوري =================
+const CG = () => (typeof PF !== 'undefined' && PF.cg) ? window.CrazyGames.SDK : null;
+function onCrazyReady(){
+  const sdk = CG(); if (!sdk) return;
+  let room = null; try { room = sdk.game.getInviteParam('roomId'); } catch(e){}
+  if (room) return withNick(() => joinRoom(String(room).toUpperCase()));
+  if (sdk.game.isInstantMultiplayer) withNick(() => createRoom(false));
+  try { sdk.game.addJoinRoomListener(p => { const r = p && (p.roomId || (p.inviteParams && p.inviteParams.roomId)); if (r) withNick(() => joinRoom(String(r).toUpperCase())); }); } catch(e){}
+}
+function cgRoomUpdate(){
+  const sdk = CG(); if (!sdk || !ON.code || !ON.meta) return;
+  const joinable = ON.meta.status === 'lobby' && (ON.meta.seats || []).length < MAX_SEATS;
+  const key = ON.code + joinable; if (ON.cgKey === key) return; ON.cgKey = key;
+  try { sdk.game.updateRoom({ roomId: ON.code, isJoinable: joinable, inviteParams: { roomId: ON.code } }); }
+  catch(e){ try { joinable ? sdk.game.showInviteButton({ roomId: ON.code }) : sdk.game.hideInviteButton(); } catch(e2){} }
+  if (ON.meta.status === 'play') PF.gameplay(true);
+}
+function cgLeft(){ const sdk = CG(); if (!sdk) return; ON.cgKey = null; try { sdk.game.leftRoom(); } catch(e){ try { sdk.game.hideInviteButton(); } catch(e2){} } PF.gameplay(false); }
