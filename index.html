@@ -1180,7 +1180,7 @@ const AD_SECONDS = 5;
 const AD_PLACEMENT_ID = ''; // ← رقم مكان الإعلان (Rewarded Video) من Monetization Manager
 const PF = {
   fb: false, preloaded: null,
-  cg: false,
+  cg: false, gd: false,
   async init(){
     // CrazyGames: الـ SDK بتاعهم بيشتغل بس على موقعهم (وعلى localhost للتجربة)
     if (window.CrazyGames && window.CrazyGames.SDK) {
@@ -1200,6 +1200,16 @@ const PF = {
       } catch(e){ console.warn('CrazyGames SDK init failed', e); }
       return;
     }
+    // GameDistribution: الـ SDK بتاعهم بيوقف اللعبة وقت الإعلان (نكتم الصوت) ويقولنا لو الإعلان أبو مكافأة اتفرج للآخر
+    if (window.GD_OPTIONS) {
+      this.gd = true;
+      window.__gdEv = e => {
+        if (e.name === 'SDK_GAME_PAUSE') { if (this._gm === undefined) this._gm = MUTED; MUTED = true; }
+        else if (e.name === 'SDK_GAME_START') { if (this._gm !== undefined) { MUTED = this._gm; this._gm = undefined; } }
+        else if (e.name === 'SDK_REWARDED_WATCH_COMPLETE') this._rw = true;
+      };
+      return;
+    }
     if (!window.FBInstant) return;
     try {
       await FBInstant.initializeAsync(); this.fb = true;
@@ -1217,8 +1227,18 @@ const PF = {
     this.preloaded = FBInstant.getRewardedVideoAsync(AD_PLACEMENT_ID).then(ad => ad.loadAsync().then(() => ad)).catch(() => null);
   },
   // إعلان بمكافأة: done(true) بس لو الإعلان اتفرج عليه للآخر
-  gameplay(on){ try { if (this.cg) window.CrazyGames.SDK.game[on ? 'gameplayStart' : 'gameplayStop'](); } catch(e){} },
+  gameplay(on){
+    try { if (this.cg) window.CrazyGames.SDK.game[on ? 'gameplayStart' : 'gameplayStop'](); } catch(e){}
+    // GameDistribution: إعلان بين الجولات لما اللاعب يرجع للرئيسية بعد لعب (هم بيتحكموا في عدد المرات)
+    try { if (this.gd && !on && this._played && window.gdsdk) { this._played = false; window.gdsdk.showAd(); } if (this.gd && on) this._played = true; } catch(e){}
+  },
   rewardedAd(done){
+    if (this.gd) {
+      this._rw = false;
+      if (!window.gdsdk) { done(false); return; }
+      window.gdsdk.showAd('rewarded').then(() => done(!!this._rw)).catch(() => done(false));
+      return;
+    }
     if (this.cg) {
       let wasMuted = MUTED; MUTED = true;
       const end = ok => { MUTED = wasMuted; done(ok); };
