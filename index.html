@@ -144,11 +144,47 @@ ul.rules b{color:var(--gold)}
 @keyframes fb{0%{background:#ff4f6455}}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);padding:10px 20px;border-radius:99px;font-weight:800;z-index:40;white-space:nowrap;animation:fade .2s}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:35}
+/* ===== تحسين الشكل (ديسمبر 2026): خلفية متحركة، خانات حروف أوضح، حركات ودخول للأزرار، شرح أول مرة ===== */
+body::before{content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 20% 30%,#6a52ff22 0,transparent 35%),radial-gradient(circle at 80% 20%,#ffc23d1a 0,transparent 30%),radial-gradient(circle at 70% 80%,#ff7ad91a 0,transparent 35%);
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) rotate(8deg)}}
+.bgl{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bgl span{position:absolute;bottom:-40px;font-weight:900;color:#ffffff0c;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg)}}
+.slot{background:#ffffff10;border:2px solid #ffffff1f;border-bottom-width:3px;border-radius:9px;box-shadow:inset 0 -3px 0 #0003}
+.slot.show{background:linear-gradient(180deg,#ffd466,#ffb200);color:#2a1c00;border-color:#ffb200;box-shadow:0 3px 10px #ffc23d44}
+.slot.new{animation:flip .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes flip{0%{transform:rotateX(90deg) scale(.6)}100%{transform:none}}
+.slot.rev{background:#ff4f641f;color:var(--bad);border-color:var(--bad)}
+.board.won .slot.show,.board.won .slot.rev{background:linear-gradient(180deg,#5ff0a6,#2fc97c);color:#06281a;border-color:#2fc97c}
+.slot.fix{background:none;border-color:transparent;box-shadow:none}
+.board.turn{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 30%,transparent),0 10px 40px color-mix(in srgb,var(--pc) 30%,transparent)}}
+.k{transition:transform .08s,background .2s}
+.k.ok{box-shadow:0 0 14px #3ee08f88}
+.btn.pri{position:relative;overflow:hidden}
+.btn.pri::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.enter>*{animation:up .45s cubic-bezier(.2,1.2,.4,1) both}
+.enter>*:nth-child(2){animation-delay:.04s}.enter>*:nth-child(3){animation-delay:.08s}.enter>*:nth-child(4){animation-delay:.12s}.enter>*:nth-child(5){animation-delay:.16s}.enter>*:nth-child(6){animation-delay:.2s}.enter>*:nth-child(7){animation-delay:.24s}.enter>*:nth-child(8){animation-delay:.28s}.enter>*:nth-child(9){animation-delay:.32s}.enter>*:nth-child(10){animation-delay:.36s}.enter>*:nth-child(n+11){animation-delay:.4s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+h1{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.tut{text-align:center}
+.tut .big{font-size:70px;margin:6px 0}
+.tut .demo{display:flex;gap:5px;justify-content:center;direction:ltr;margin:10px 0}
+.tut .demo .slot{width:32px;height:42px;font-size:22px}
+.tut .dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}
+.tut .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.tut .dots i.on{background:var(--gold);width:22px;border-radius:99px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
 </head>
 <body>
 <button id="mute" onclick="toggleMute()">🔊</button>
 <canvas id="fx"></canvas>
+<div class="bgl" aria-hidden="true"><span style="left:3%;font-size:28px;animation-duration:18s;animation-delay:-0s">ر</span><span style="left:10.3%;font-size:41px;animation-duration:25s;animation-delay:-3.7s">ي</span><span style="left:17.6%;font-size:54px;animation-duration:32s;animation-delay:-7.4s">س</span><span style="left:24.9%;font-size:67px;animation-duration:23s;animation-delay:-11.100000000000001s">ك</span><span style="left:32.2%;font-size:40px;animation-duration:30s;animation-delay:-14.8s">ا</span><span style="left:39.5%;font-size:53px;animation-duration:21s;animation-delay:-18.5s">خ</span><span style="left:46.8%;font-size:66px;animation-duration:28s;animation-delay:-2.200000000000003s">م</span><span style="left:54.1%;font-size:39px;animation-duration:19s;animation-delay:-5.900000000000002s">ن</span><span style="left:61.4%;font-size:52px;animation-duration:26s;animation-delay:-9.600000000000001s">A</span><span style="left:68.7%;font-size:65px;animation-duration:33s;animation-delay:-13.300000000000004s">B</span><span style="left:76%;font-size:38px;animation-duration:24s;animation-delay:-17s">Z</span><span style="left:83.3%;font-size:51px;animation-duration:31s;animation-delay:-0.7000000000000028s">?</span><span style="left:90.6%;font-size:64px;animation-duration:22s;animation-delay:-4.400000000000006s">ع</span><span style="left:1.8999999999999915%;font-size:37px;animation-duration:29s;animation-delay:-8.100000000000001s">ف</span></div>
 <div id="app"></div>
 <script src="content.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -905,7 +941,35 @@ function home(){
     ${best !== null ? `<p class="mut center">${t('best')} <b class="score">${best}</b></p>` : ''}
     <p class="mut center" style="margin-top:22px">${t('beta')}</p>
     <p class="center"><button class="link" style="font-size:12px" onclick="showPrivacy()">${t('privacy')}</button></p>`;
+  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  let seen = '1'; try { seen = localStorage.getItem('gtn_tut'); } catch(e){}
+  if (!seen) setTimeout(() => tutorial(0), 500);
 }
+// شرح سريع أول مرة (3 خطوات)
+const TUT = {
+  ar: [
+    ['🎬', 'في اسم مستخبي', 'فيلم أو مسلسل أو أغنية أو شخصية مشهورة. كل حرف ليه خانة.', 'ا ل ن ا ظ ر', [2]],
+    ['👆', 'اختار حروف', 'الحرف الصح بيظهر في كل مكان فيه. الغلط بيروح في صندوق الغلط، ولو اتملى الـ10 خسرت الاسم!', 'ا ل ن ا ظ ر', [0, 1, 3, 5]],
+    ['🎯', 'خمّن قبل صحابك', 'عرفت الاسم؟ دوس "أعرف اسمي". وممكن تدوس "ريسك" وتخمّن اسم حد تاني عشان تاخد نقطه. الأقل غلط يكسب!', 'ا ل ن ا ظ ر', [0, 1, 2, 3, 4, 5]]
+  ],
+  en: [
+    ['🎬', 'A hidden name', 'A movie, series, song or famous person. Every letter has a slot.', 'TITANIC', [0, 2]],
+    ['👆', 'Pick letters', 'Right letters show up everywhere. Wrong ones fill the wrong box — 10 wrong and you lose the title!', 'TITANIC', [0, 1, 2, 4, 5]],
+    ['🎯', 'Beat your friends', 'Know it? Tap "I know mine". Or "Risk" a guess at another player\'s title to steal points. Fewest mistakes wins!', 'TITANIC', [0, 1, 2, 3, 4, 5, 6]]
+  ]
+};
+function tutorial(i){
+  const s = (TUT[LANG] || TUT.en)[i], last = i === 2;
+  const letters = s[3].split(LANG === 'ar' ? ' ' : '');
+  const demo = letters.map((c, j) => `<div class="slot${s[4].includes(j) ? ' show' + (i ? ' new' : '') : ''}">${s[4].includes(j) ? c : ''}</div>`);
+  modal(`<div class="tut"><div class="big">${s[0]}</div><h2>${s[1]}</h2>
+    <div class="demo" style="direction:${LANG === 'ar' ? 'rtl' : 'ltr'}">${demo.join('')}</div>
+    <p class="mut">${s[2]}</p>
+    <div class="dots">${[0, 1, 2].map(j => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="btn pri" onclick="sfx('tap');${last ? 'tutDone()' : `tutorial(${i + 1})`}">${last ? (LANG === 'ar' ? 'يلا نلعب! 🚀' : "Let's play! 🚀") : (LANG === 'ar' ? 'التالي ←' : 'Next →')}</button>
+    ${last ? '' : `<button class="link" onclick="tutDone()">${LANG === 'ar' ? 'تخطي' : 'Skip'}</button>`}</div>`);
+}
+function tutDone(){ try { localStorage.setItem('gtn_tut', '1'); } catch(e){} closeModal(); }
 function showPrivacy(){ modal(`<h2>${t('privacy')}</h2><p class="mut">${t('privacyText')}</p><button class="btn pri" onclick="closeModal()">OK</button>`); }
 function rules(){
   app.innerHTML = `
